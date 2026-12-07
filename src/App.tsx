@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FolderPicker from './components/FolderPicker'
 
 const tabs = ['Risk Map', 'Files', 'Stack Trace'] as const
 type Tab = (typeof tabs)[number]
@@ -31,8 +32,8 @@ export default function App() {
           </button>
         ))}
       </nav>
-      <section aria-label="Tab content" className="px-8 py-8">
-        <p>{tabContent[activeTab]}</p>
+      <section aria-label="Tab content" className="bg-slate-50 px-8 py-10">
+        {activeTab === 'Risk Map' ? <FolderPicker /> : <p>{tabContent[activeTab]}</p>}
       </section>
     </main>
   )
