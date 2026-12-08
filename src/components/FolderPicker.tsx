@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { isSupportedFile, shouldSkipPath } from '../lib/files'
 import { buildDependencyMap } from '../lib/deps'
+import { analyseFiles } from '../lib/risk'
 
 type SelectedFile = { path: string; content: string }
 
@@ -12,6 +13,7 @@ export default function FolderPicker() {
   const [error, setError] = useState('')
   const [summary, setSummary] = useState<{ supported: number; skipped: number; unsupported: number } | null>(null)
   const dependencyMap = buildDependencyMap(files)
+  const riskRows = analyseFiles(files, dependencyMap.edges, dependencyMap.importedByCount)
 
   async function readSelection(fileList: FileList | null) {
     if (!fileList) return
@@ -74,6 +76,27 @@ export default function FolderPicker() {
       {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {files.length > 0 && <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5"><h3 className="font-semibold">Files ready</h3><p className="mt-1 text-sm text-slate-600">{files.length.toLocaleString()} file contents loaded.</p></div>}
       {files.length > 0 && <p aria-live="polite" className="mt-3 text-sm text-slate-600">{dependencyMap.edges.length.toLocaleString()} imports found across {(files.length - dependencyMap.skippedTestFiles).toLocaleString()} files, {dependencyMap.unresolved.length.toLocaleString()} unresolved ({dependencyMap.assets.length.toLocaleString()} assets; {dependencyMap.skippedTestFiles.toLocaleString()} test files skipped).</p>}
+      {files.length > 0 && <section className="mt-8" aria-label="Risk table">
+        <h3 className="text-lg font-semibold">Risk Map</h3>
+        <p className="mt-1 text-sm text-slate-600">danger = messiness x importance / 10</p>
+        <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="w-full min-w-[1050px] text-left text-sm">
+            <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600"><tr>
+              {['Path', 'Lines', 'Branches', 'Imported by', 'Messiness', 'Importance', 'Danger score', 'Label'].map((heading) => <th className="px-4 py-3" key={heading}>{heading}</th>)}
+            </tr></thead>
+            <tbody>{riskRows.map((row) => <tr className="border-t border-slate-100" key={row.path}>
+              <td className="max-w-sm break-all px-4 py-3 font-mono text-xs">{row.path}</td>
+              <td className="px-4 py-3 tabular-nums">{row.lineCount}</td>
+              <td className="px-4 py-3 tabular-nums">{row.branchCount}</td>
+              <td className="px-4 py-3 tabular-nums">{row.importedByCount}</td>
+              <td className="px-4 py-3 tabular-nums">{row.messiness.toFixed(1)}</td>
+              <td className="px-4 py-3 tabular-nums">{row.importance.toFixed(1)}</td>
+              <td className="px-4 py-3 font-semibold tabular-nums">{row.danger.toFixed(1)}</td>
+              <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${row.label === 'LOW' ? 'bg-green-100 text-green-800' : row.label === 'MEDIUM' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}`}>{row.label}</span></td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </section>}
     </div>
   )
 }

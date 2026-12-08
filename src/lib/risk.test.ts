@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { analyseFiles, dangerScore, importanceScore, messinessScore } from './risk'
+
+describe('risk scoring', () => {
+  it('scores no branches as zero and 20 per 100 lines as ten', () => {
+    expect(messinessScore(0, 100)).toBe(0)
+    expect(messinessScore(20, 100)).toBe(10)
+    expect(messinessScore(25, 100)).toBe(10)
+  })
+  it('scales importance against the folder maximum', () => {
+    expect(importanceScore(0, 5)).toBe(0)
+    expect(importanceScore(5, 5)).toBe(10)
+    expect(importanceScore(5, 0)).toBe(0)
+  })
+  it('applies the documented danger boundaries', () => {
+    expect(dangerScore(6, 9).score).toBe(5.4)
+    expect(dangerScore(5, 6).label).toBe('MEDIUM')
+    expect(dangerScore(3, 10).label).toBe('MEDIUM')
+    expect(dangerScore(7, 10).label).toBe('HIGH')
+    expect(dangerScore(2.9, 10).label).toBe('LOW')
+  })
+  it('keeps an unimported messy file low risk', () => {
+    expect(analyseFiles([{ path: 'messy.ts', content: 'if(x){}\n'.repeat(10) }], [], {})[0].label).toBe('LOW')
+  })
+  it('keeps a tidy highly imported file below high risk', () => {
+    const row = analyseFiles([{ path: 'tidy.ts', content: 'const value = 1\n' }], [], { 'tidy.ts': 20 })[0]
+    expect(row.importance).toBe(10)
+    expect(row.label).toBe('LOW')
+  })
+})
