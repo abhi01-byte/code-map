@@ -100,7 +100,7 @@ export default function FolderPicker() {
         </div>
         {selectedPath && (() => {
           const selectedFile = files.find((file) => file.path === selectedPath)
-          return selectedFile ? <CodeViewer path={selectedFile.path} source={selectedFile.content} onClose={() => setSelectedPath(null)} /> : null
+          return selectedFile ? <CodeViewer path={selectedFile.path} source={selectedFile.content} edges={dependencyMap.edges} totalFiles={files.length} onSelectFile={setSelectedPath} onClose={() => setSelectedPath(null)} /> : null
         })()}
       </section>}
     </div>
