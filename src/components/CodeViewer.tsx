@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { branchLines } from '../lib/highlight'
 import { blastSummary, transitiveDependents, type BlastEdge } from '../lib/blast'
 
-type CodeViewerProps = { path: string; source: string; onClose: () => void; edges: BlastEdge[]; totalFiles: number; onSelectFile: (path: string) => void }
+type CodeViewerProps = { path: string; source: string; onClose: () => void; edges: BlastEdge[]; totalFiles: number; onSelectFile: (path: string) => void; focusLine?: number | null }
 
-export default function CodeViewer({ path, source, onClose, edges, totalFiles, onSelectFile }: CodeViewerProps) {
+export default function CodeViewer({ path, source, onClose, edges, totalFiles, onSelectFile, focusLine }: CodeViewerProps) {
   const lines = source.split(/\r?\n/)
   const highlighted = branchLines(source)
   const shownLines = lines.slice(0, 300)
@@ -53,10 +53,10 @@ export default function CodeViewer({ path, source, onClose, edges, totalFiles, o
         </>}
       </div>
       <p className="border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-600">Open in editor: <code className="select-all font-mono text-slate-800">{path}</code></p>
-      <div className="max-h-[32rem] overflow-auto bg-slate-950 py-3 font-mono text-xs leading-6 text-slate-100">
+      <div className="max-h-[32rem] overflow-auto bg-slate-950 py-3 font-mono text-xs leading-6 text-slate-100" ref={(element) => { if (element && focusLine) element.scrollTop = Math.max(0, (focusLine - 1) * 24) }}>
         <pre className="min-w-max">{shownLines.map((line, index) => {
           const lineNumber = index + 1
-          return <span className={`block pr-6 ${highlighted.has(lineNumber) ? 'bg-amber-400/15' : ''}`} key={lineNumber}><span aria-hidden="true" className="mr-4 inline-block w-12 select-none border-r border-slate-700 pr-3 text-right text-slate-500">{lineNumber}</span>{line || ' '}{'\n'}</span>
+          return <span className={`block pr-6 ${focusLine === lineNumber ? 'bg-blue-500/30' : highlighted.has(lineNumber) ? 'bg-amber-400/15' : ''}`} key={lineNumber}><span aria-hidden="true" className="mr-4 inline-block w-12 select-none border-r border-slate-700 pr-3 text-right text-slate-500">{lineNumber}</span>{line || ' '}{'\n'}</span>
         })}</pre>
       </div>
     </section>
