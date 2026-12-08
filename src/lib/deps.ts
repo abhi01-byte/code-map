@@ -6,6 +6,8 @@ export type DependencyMap = {
   skippedTestFiles: number
 }
 
+import { stripCommentsAndStrings } from './highlight'
+
 const importPattern = /^\s*(?:import\s+(?:[^'";]*?\s+from\s*)?|export\s+(?:[^'";]*?\s+from\s*)?)(['"])([^'"\r\n]+)\1|^\s*(?:require\s*\(\s*(['"])([^'"\r\n]+)\3\s*\)|import\s*\(\s*(['"])([^'"\r\n]+)\5\s*\))/gm
 
 export function extractImports(source: string): string[] {
@@ -72,10 +74,6 @@ export function buildDependencyMap(files: { path: string; content: string }[]): 
     }
   }
   return { edges, importedByCount, unresolved, assets, skippedTestFiles: usable.length - production.length }
-}
-
-function stripCommentsAndStrings(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(['"`])(?:\\.|(?!\1)[^\\])*?\1/g, (token) => ' '.repeat(token.length))
 }
 
 export function countBranches(source: string): number {

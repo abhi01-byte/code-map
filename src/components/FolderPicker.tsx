@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { isSupportedFile, shouldSkipPath } from '../lib/files'
 import { buildDependencyMap } from '../lib/deps'
 import { analyseFiles } from '../lib/risk'
+import CodeViewer from './CodeViewer'
 
 type SelectedFile = { path: string; content: string }
 
@@ -11,6 +12,7 @@ export default function FolderPicker() {
   const [selected, setSelected] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
+  const [selectedPath, setSelectedPath] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ supported: number; skipped: number; unsupported: number } | null>(null)
   const dependencyMap = buildDependencyMap(files)
   const riskRows = analyseFiles(files, dependencyMap.edges, dependencyMap.importedByCount)
@@ -46,7 +48,7 @@ export default function FolderPicker() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-6xl">
       <div
         className={`rounded-2xl border-2 border-dashed p-12 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white'}`}
         onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
@@ -84,7 +86,7 @@ export default function FolderPicker() {
             <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600"><tr>
               {['Path', 'Lines', 'Branches', 'Imported by', 'Messiness', 'Importance', 'Danger score', 'Label'].map((heading) => <th className="px-4 py-3" key={heading}>{heading}</th>)}
             </tr></thead>
-            <tbody>{riskRows.map((row) => <tr className="border-t border-slate-100" key={row.path}>
+            <tbody>{riskRows.map((row) => <tr aria-selected={selectedPath === row.path} className={`cursor-pointer border-t border-slate-100 hover:bg-blue-50 ${selectedPath === row.path ? 'bg-blue-50' : ''}`} key={row.path} onClick={() => setSelectedPath(row.path)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedPath(row.path) } }} tabIndex={0}>
               <td className="max-w-sm break-all px-4 py-3 font-mono text-xs">{row.path}</td>
               <td className="px-4 py-3 tabular-nums">{row.lineCount}</td>
               <td className="px-4 py-3 tabular-nums">{row.branchCount}</td>
@@ -96,6 +98,10 @@ export default function FolderPicker() {
             </tr>)}</tbody>
           </table>
         </div>
+        {selectedPath && (() => {
+          const selectedFile = files.find((file) => file.path === selectedPath)
+          return selectedFile ? <CodeViewer path={selectedFile.path} source={selectedFile.content} onClose={() => setSelectedPath(null)} /> : null
+        })()}
       </section>}
     </div>
   )

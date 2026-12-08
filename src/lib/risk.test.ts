@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { analyseFiles, dangerScore, importanceScore, messinessScore } from './risk'
 
 describe('risk scoring', () => {
-  it('scores no branches as zero and 20 per 100 lines as ten', () => {
+  it('scales messiness linearly from zero to 40 branches per 100 lines', () => {
     expect(messinessScore(0, 100)).toBe(0)
-    expect(messinessScore(20, 100)).toBe(10)
-    expect(messinessScore(25, 100)).toBe(10)
+    expect(messinessScore(20, 100)).toBe(5)
+    expect(messinessScore(40, 100)).toBe(10)
+    expect(messinessScore(80, 100)).toBe(10)
+    expect(messinessScore(1, 41)).toBe(0.6)
+    expect(messinessScore(15, 15)).toBe(10)
   })
   it('scales importance against the folder maximum', () => {
     expect(importanceScore(0, 5)).toBe(0)

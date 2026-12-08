@@ -16,7 +16,8 @@ export type AnalysedFile = {
 const round1 = (value: number) => Math.round(value * 10) / 10
 
 export function messinessScore(branchCount: number, lineCount: number): number {
-  return round1(Math.min(10, Math.max(0, branchCount / Math.max(lineCount, 1) * 500)))
+  const branchesPer100Lines = (branchCount / Math.max(lineCount, 1)) * 100
+  return round1(Math.min(10, Math.max(0, branchesPer100Lines / 4)))
 }
 
 export function importanceScore(importedByCount: number, maxImportedByCount: number): number {
