@@ -3,8 +3,12 @@ import { buildDependencyMap, countBranches, extractImports, resolveImport } from
 
 describe('dependency helpers', () => {
   it('extracts local imports and ignores package imports', () => {
-    expect(extractImports("import React from 'react'; import value from './value'; import './setup';"))
+    expect(extractImports("import React from 'react';\nimport value from './value';\nimport './setup';"))
       .toEqual(['./value', './setup'])
+  })
+
+  it('ignores path-like strings in arrays and detects a statement at line start', () => {
+    expect(extractImports("const paths = ['./fixture'];\n  import value from './real';")).toEqual(['./real'])
   })
 
   it('resolves default imports and extension-less TypeScript paths', () => {
@@ -21,7 +25,7 @@ describe('dependency helpers', () => {
 
   it('puts unresolved imports in unresolved instead of edges', () => {
     expect(buildDependencyMap([{ path: 'src/a.ts', content: "import missing from './missing'" }])).toEqual({
-      edges: [], importedByCount: {}, unresolved: [{ from: 'src/a.ts', importPath: './missing' }],
+      edges: [], importedByCount: {}, unresolved: [{ from: 'src/a.ts', importPath: './missing' }], assets: [], skippedTestFiles: 0,
     })
   })
 
@@ -32,6 +36,20 @@ describe('dependency helpers', () => {
       { path: 'src/shared.ts', content: '' },
     ])
     expect(result.importedByCount['src/shared.ts']).toBe(2)
+  })
+
+  it('classifies style imports as assets', () => {
+    expect(buildDependencyMap([{ path: 'src/main.ts', content: "import './style.css'" }])).toMatchObject({
+      assets: [{ from: 'src/main.ts', importPath: './style.css' }], unresolved: [],
+    })
+  })
+
+  it('excludes test and spec files from the dependency map', () => {
+    expect(buildDependencyMap([
+      { path: 'src/feature.test.ts', content: "import './missing'" },
+      { path: 'src/feature.ts', content: '' },
+      { path: 'src/other.spec.tsx', content: "import './also-missing'" },
+    ])).toMatchObject({ edges: [], unresolved: [], skippedTestFiles: 2 })
   })
 
   it('counts branches and ignores comments and strings', () => {

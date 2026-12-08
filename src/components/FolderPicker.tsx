@@ -73,7 +73,7 @@ export default function FolderPicker() {
       {summary && <p aria-live="polite" className="mt-6 text-sm text-slate-700">Found {summary.supported} supported {summary.supported === 1 ? 'file' : 'files'}. Ignored {summary.skipped.toLocaleString()} {summary.skipped === 1 ? 'file' : 'files'} in skipped folders{summary.unsupported ? `; ${summary.unsupported.toLocaleString()} other unsupported ${summary.unsupported === 1 ? 'file' : 'files'}.` : '.'}</p>}
       {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {files.length > 0 && <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5"><h3 className="font-semibold">Files ready</h3><p className="mt-1 text-sm text-slate-600">{files.length.toLocaleString()} file contents loaded.</p></div>}
-      {files.length > 0 && <p aria-live="polite" className="mt-3 text-sm text-slate-600">{dependencyMap.edges.length.toLocaleString()} imports found across {files.length.toLocaleString()} files, {dependencyMap.unresolved.length.toLocaleString()} unresolved.</p>}
+      {files.length > 0 && <p aria-live="polite" className="mt-3 text-sm text-slate-600">{dependencyMap.edges.length.toLocaleString()} imports found across {(files.length - dependencyMap.skippedTestFiles).toLocaleString()} files, {dependencyMap.unresolved.length.toLocaleString()} unresolved ({dependencyMap.assets.length.toLocaleString()} assets; {dependencyMap.skippedTestFiles.toLocaleString()} test files skipped).</p>}
     </div>
   )
 }

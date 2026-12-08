@@ -2,9 +2,11 @@ export type DependencyMap = {
   edges: { from: string; to: string }[]
   importedByCount: Record<string, number>
   unresolved: { from: string; importPath: string }[]
+  assets: { from: string; importPath: string }[]
+  skippedTestFiles: number
 }
 
-const importPattern = /\b(?:import\s+(?:[^'";]*?\s+from\s*)?|export\s+(?:[^'";]*?\s+from\s*))(['"])([^'"\n]+)\1|\brequire\s*\(\s*(['"])([^'"\n]+)\3\s*\)|\bimport\s*\(\s*(['"])([^'"\n]+)\5\s*\)/g
+const importPattern = /^\s*(?:import\s+(?:[^'";]*?\s+from\s*)?|export\s+(?:[^'";]*?\s+from\s*)?)(['"])([^'"\r\n]+)\1|^\s*(?:require\s*\(\s*(['"])([^'"\r\n]+)\3\s*\)|import\s*\(\s*(['"])([^'"\r\n]+)\5\s*\))/gm
 
 export function extractImports(source: string): string[] {
   if (typeof source !== 'string') return []
@@ -49,12 +51,19 @@ export function resolveImport(fromPath: string, importPath: string, allPaths: st
 export function buildDependencyMap(files: { path: string; content: string }[]): DependencyMap {
   const edges: DependencyMap['edges'] = []
   const unresolved: DependencyMap['unresolved'] = []
+  const assets: DependencyMap['assets'] = []
   const importedByCount: Record<string, number> = {}
-  if (!Array.isArray(files)) return { edges, importedByCount, unresolved }
+  if (!Array.isArray(files)) return { edges, importedByCount, unresolved, assets, skippedTestFiles: 0 }
   const usable = files.filter((file): file is { path: string; content: string } => Boolean(file && typeof file.path === 'string' && typeof file.content === 'string'))
-  const allPaths = usable.map((file) => file.path)
-  for (const file of usable) {
+  const production = usable.filter((file) => !/\.(?:test|spec)\.[^/\\.]+$/i.test(file.path))
+  const allPaths = production.map((file) => file.path)
+  const assetExtension = /\.(?:css|scss|json|svg|png|jpg|less|sass|woff2?)$/i
+  for (const file of production) {
     for (const importPath of extractImports(file.content)) {
+      if (assetExtension.test(importPath)) {
+        assets.push({ from: file.path, importPath })
+        continue
+      }
       const to = resolveImport(file.path, importPath, allPaths)
       if (to) {
         edges.push({ from: file.path, to })
@@ -62,7 +71,7 @@ export function buildDependencyMap(files: { path: string; content: string }[]): 
       } else unresolved.push({ from: file.path, importPath })
     }
   }
-  return { edges, importedByCount, unresolved }
+  return { edges, importedByCount, unresolved, assets, skippedTestFiles: usable.length - production.length }
 }
 
 function stripCommentsAndStrings(source: string): string {
