@@ -20,4 +20,18 @@ describe('stack traces', () => {
     const example = ['Error: failed to load pricing', '    at calculateTotal (/Users/example/project/src/lib/deps.ts:58:12)', '    at Object.<anonymous> (/Users/example/project/src/lib/deps.ts:41:9)', 'calculateTotal@/Users/example/project/src/lib/deps.ts:22:3', '/Users/example/project/src/lib/deps.ts:10:1', '    at render (/Users/example/project/src/App.tsx:8:2)'].join('\n')
     expect(traceSummary(matchFrames(parseTrace(example), ['code-map/src/lib/deps.ts', 'code-map/src/App.tsx']))).toEqual({ total: 5, matched: 5, unmatched: 0 })
   })
+
+  it('returns no frames for an empty trace', () => { expect(parseTrace('')).toEqual([]) })
+  it('currently ignores a frame with a line number and no column', () => {
+    expect(parseTrace('src/lib/deps.ts:58')).toEqual([])
+  })
+  it('parses paths containing spaces', () => {
+    expect(parseTrace('at run (/home/user/my project/deps.ts:7:3)')[0]).toMatchObject({ file: '/home/user/my project/deps.ts', line: 7, column: 3 })
+  })
+  it('matches a relative trace path directly', () => {
+    expect(matchFrames(parseTrace('src/lib/deps.ts:4:2'), ['src/lib/deps.ts'])[0].matchedPath).toBe('src/lib/deps.ts')
+  })
+  it('matches a Windows drive path to the loaded relative path', () => {
+    expect(matchFrames(parseTrace('C:\\work\\app\\src\\lib\\deps.ts:4:2'), ['src/lib/deps.ts'])[0].matchedPath).toBe('src/lib/deps.ts')
+  })
 })

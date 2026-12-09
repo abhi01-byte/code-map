@@ -30,4 +30,25 @@ describe('risk scoring', () => {
     expect(row.importance).toBe(10)
     expect(row.label).toBe('LOW')
   })
+
+  it('handles a zero-line file and clamps messiness at ten', () => {
+    expect(analyseFiles([{ path: 'empty.ts', content: '' }], [], {})[0].lineCount).toBe(0)
+    expect(messinessScore(1, 0)).toBe(10)
+    expect(messinessScore(100, 1)).toBe(10)
+    expect(messinessScore(0, 0)).toBe(0)
+  })
+
+  it('assigns zero importance when every file has no imports', () => {
+    expect(analyseFiles([{ path: 'a.ts', content: 'if (x) {}' }, { path: 'b.ts', content: '' }], [], {}).map((row) => row.importance)).toEqual([0, 0])
+  })
+
+  it('assigns labels after rounding danger scores to one decimal place', () => {
+    expect(dangerScore(2.94, 10).label).toBe('LOW')
+    expect(dangerScore(2.99, 10).label).toBe('MEDIUM')
+    expect(dangerScore(3, 10).label).toBe('MEDIUM')
+    expect(dangerScore(6.94, 10).label).toBe('MEDIUM')
+    expect(dangerScore(6.99, 10).label).toBe('HIGH')
+    expect(dangerScore(7, 10).label).toBe('HIGH')
+    expect(dangerScore(10, 10).label).toBe('HIGH')
+  })
 })

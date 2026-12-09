@@ -33,4 +33,24 @@ describe('blast radius helpers', () => {
     const edges = [{ from: 'B', to: 'A' }, { from: 'C', to: 'B' }]
     expect(blastSummary('A', edges, 3)).toEqual({ direct: 1, total: 2, percentOfProject: 67 })
   })
+
+  it('terminates for a chain of 100 files and returns 99 dependents', () => {
+    const edges = Array.from({ length: 99 }, (_, index) => ({ from: `F${index + 1}`, to: `F${index}` }))
+    expect(transitiveDependents('F0', edges)).toHaveLength(99)
+  }, 3000)
+
+  it('terminates across two separate cycles', () => {
+    const edges = [{ from: 'B', to: 'A' }, { from: 'A', to: 'B' }, { from: 'D', to: 'C' }, { from: 'C', to: 'D' }]
+    expect(transitiveDependents('A', edges)).toEqual([{ path: 'B', depth: 1 }])
+    expect(transitiveDependents('C', edges)).toEqual([{ path: 'D', depth: 1 }])
+  })
+
+  it('terminates for a self-cycle', () => {
+    expect(transitiveDependents('A', [{ from: 'A', to: 'A' }])).toEqual([])
+  })
+
+  it('assigns depths through a four-level chain', () => {
+    expect(transitiveDependents('A', [{ from: 'B', to: 'A' }, { from: 'C', to: 'B' }, { from: 'D', to: 'C' }, { from: 'E', to: 'D' }]))
+      .toEqual([{ path: 'B', depth: 1 }, { path: 'C', depth: 2 }, { path: 'D', depth: 3 }, { path: 'E', depth: 4 }])
+  })
 })

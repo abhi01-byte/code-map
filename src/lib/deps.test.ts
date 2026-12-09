@@ -56,4 +56,26 @@ describe('dependency helpers', () => {
     expect(countBranches("// if (ignored)\nconst text = 'if'; if (ready) run(); /* else */")).toBe(1)
     expect(countBranches('a && b || c')).toBe(2)
   })
+
+  it('parses imports with either quote style and returns no imports for plain files', () => {
+    expect(extractImports(`import x from "./double";\nimport y from './single';`)).toEqual(['./double', './single'])
+    expect(extractImports('const value = 1')).toEqual([])
+  })
+
+  it('handles self imports and query or hash suffixes without throwing', () => {
+    expect(() => resolveImport('src/self.ts', './self', ['src/self.ts'])).not.toThrow()
+    expect(resolveImport('src/self.ts', './self', ['src/self.ts'])).toBe('src/self.ts')
+    expect(() => resolveImport('src/main.ts', './foo#bar', ['src/foo.ts'])).not.toThrow()
+    expect(() => resolveImport('src/main.ts', './foo?bar', ['src/foo.ts'])).not.toThrow()
+  })
+
+  it('ignores package and node built-in imports', () => {
+    expect(extractImports("import React from 'react';\nimport fs from 'node:fs';")).toEqual([])
+  })
+
+  it('processes a 5000-line source file without throwing', () => {
+    const source = "import value from './value';\n".repeat(5000)
+    expect(() => extractImports(source)).not.toThrow()
+    expect(extractImports(source)).toHaveLength(5000)
+  })
 })

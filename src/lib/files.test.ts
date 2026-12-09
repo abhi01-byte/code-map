@@ -26,4 +26,13 @@ describe('file helpers', () => {
       unsupported: 1,
     })
   })
+
+  it('summarises an empty path list as zeros', () => {
+    expect(summariseFiles([])).toEqual({ supported: 0, skipped: 0, unsupported: 0 })
+  })
+
+  it('treats uppercase TypeScript extensions like lowercase extensions', () => {
+    expect(isSupportedFile('src/APP.TS')).toBe(isSupportedFile('src/app.ts'))
+    expect(summariseFiles(['src/APP.TS'])).toEqual({ supported: 1, skipped: 0, unsupported: 0 })
+  })
 })
