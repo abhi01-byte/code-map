@@ -4,7 +4,19 @@
 
 - Live URL: https://abhi01-byte.github.io/code-map/
 - Release: v1.0.0
-- Test count: 66 tests passed across 7 test files (`npm test`)
+- Test count: 70 tests passed across 7 test files (`npm test`)
+
+## Real-world validation
+
+On a downloaded copy of the Zod repository, Code Map loaded 525 files and skipped 203 test files. Before the resolver fix it found 2 imports and 593 unresolved imports, leaving every score at 0.0; after the fix it found 595 imports across 322 files with 0 unresolved imports.
+
+| Rank | File | Importers | Lines | Score | Risk |
+|---|---|---:|---:|---:|---|
+| 1 | `packages/zod/src/v4/core/util.ts` | 85 | 1330 | 6.0 | MEDIUM |
+| 2 | `packages/zod/src/v4/core/errors.ts` | 73 | — | 4.4 | MEDIUM |
+| 3 | `packages/zod/src/v4/core/checks.ts` | 71 | — | 1.7 | LOW |
+
+The before/after was measured in the browser by me, not estimated by Codex.
 
 ## Day to stage
 

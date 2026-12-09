@@ -21,5 +21,6 @@
 | 14 | Ship | a614c9d | GitHub Pages deploy workflow, live URL |
 | 15 | Automate | fc49736 | CI deploy run #2 green on GitHub Actions |
 | 16 | Ship | v1.0.0 | v1.0.0 release published |
+| 19 | Test | `ff937a9` | real-world test on Zod: 593 unresolved -> 0, import resolver fixed |
 
 Many days were worked in single long sessions, so commit timestamps cluster even though each day is its own commit.

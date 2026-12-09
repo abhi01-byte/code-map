@@ -50,6 +50,16 @@ npm run build
 - Import patterns or syntax outside the parser's supported patterns may be missed.
 - Results depend on the files selected in the browser and do not account for runtime behaviour.
 
+### Validated on a real codebase
+
+On a downloaded copy of Zod, 525 files loaded without freezing, with 203 test files skipped. Before the resolver fix, Code Map found 2 imports and 593 unresolved imports, with every score at 0.0. After the fix, it found 595 imports across 322 files with 0 unresolved imports.
+
+| Rank | File | Importers | Lines | Score | Risk |
+|---|---|---:|---:|---:|---|
+| 1 | `packages/zod/src/v4/core/util.ts` | 85 | 1330 | 6.0 | MEDIUM |
+| 2 | `packages/zod/src/v4/core/errors.ts` | 73 | — | 4.4 | MEDIUM |
+| 3 | `packages/zod/src/v4/core/checks.ts` | 71 | — | 1.7 | LOW |
+
 ## Built with Codex
 
 Codex helped shape the project from its problem definition and plan through the UI, analysis features, and edge-case fixes. All code was reviewed and verified by running the project and its checks.
