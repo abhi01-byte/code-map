@@ -4,7 +4,7 @@
 
 - Live URL: https://abhi01-byte.github.io/code-map/
 - Release: v1.0.0
-- Test count: 64 tests passed across 7 test files (`npm test`)
+- Test count: 66 tests passed across 7 test files (`npm test`)
 
 ## Day to stage
 
@@ -19,14 +19,16 @@
 | 14 | Ship | `a614c9d` |
 | 15 | Automate | `fc49736` |
 | 16 | Ship | `v1.0.0` release |
+| 17 | Document | `0052689` | models and reasoning effort recorded |
+| 18 | Review | `a5dd29c`, `7ef20b6` | high-effort adversarial review, 6 findings, 3 fixed, 66 tests |
 
 ## What Codex did
 
 - **Understand:** Prompt: define the problem, users, and acceptance checks; result: a PRD established the product scope and success criteria.
 - **Plan:** Prompt: plan the build sequence and scoring approach; result: a project plan set the implementation order and froze the danger formula.
 - **Build:** Prompt: implement the planned browser-based code map; result: folder loading, import and branch analysis, risk ranking, code inspection, blast radius, and stack trace matching shipped.
-- **Test:** Prompt: cover the pure analysis helpers and edge cases; result: a test suite was added and reached 63 passing tests.
-- **Review:** Prompt: review the implementation for defects and fix findings; result: three medium severity issues were fixed and the suite reached 64 passing tests.
+- **Test:** Prompt: cover the pure analysis helpers and edge cases; result: a test suite was added and now has 66 passing tests.
+- **Review:** Day 12 self-review fixed three medium severity issues; Day 18 high-effort adversarial review recorded six findings, fixed three, and confirmed 66 passing tests.
 - **Document:** Prompt: document the app, known limits, work log, and agent working rules; result: README, known limits, daily log, and AGENTS guide were recorded.
 - **Ship:** Prompt: publish the app with GitHub Pages and prepare the v1.0.0 release; result: a Pages workflow deployed the live app and the v1.0.0 release was published.
 - **Automate:** Prompt: verify the automated deployment path; result: GitHub Actions deploy run #2 completed successfully.
