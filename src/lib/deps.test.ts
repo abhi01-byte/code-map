@@ -23,6 +23,14 @@ describe('dependency helpers', () => {
     expect(resolveImport('src/components/Button.tsx', '../lib/helpers', ['src/lib/helpers.ts'])).toBe('src/lib/helpers.ts')
   })
 
+  it('resolves TypeScript ESM imports whose specifier ends in a JavaScript extension', () => {
+    expect(resolveImport('src/main.ts', './core/index.js', ['src/main.ts', 'src/core/index.ts'])).toBe('src/core/index.ts')
+  })
+
+  it('resolves extensionless directory imports to their index file', () => {
+    expect(resolveImport('src/main.ts', './locales', ['src/main.ts', 'src/locales/index.tsx'])).toBe('src/locales/index.tsx')
+  })
+
   it('puts unresolved imports in unresolved instead of edges', () => {
     expect(buildDependencyMap([{ path: 'src/a.ts', content: "import missing from './missing'" }])).toEqual({
       edges: [], importedByCount: {}, unresolved: [{ from: 'src/a.ts', importPath: './missing' }], assets: [], skippedTestFiles: 0,
@@ -79,6 +87,26 @@ describe('dependency helpers', () => {
 
   it('ignores package and node built-in imports', () => {
     expect(extractImports("import React from 'react';\nimport fs from 'node:fs';")).toEqual([])
+    expect(buildDependencyMap([{ path: 'src/main.ts', content: "import test from 'vitest'; import schema from 'zod'; import fs from 'node:fs';" }]))
+      .toMatchObject({ edges: [], unresolved: [] })
+  })
+
+  it('ignores imports that escape the selected folder', () => {
+    expect(buildDependencyMap([
+      { path: 'src/main.ts', content: "import outside from '../../outside';" },
+      { path: 'src/feature.ts', content: "import outside from '../../outside';" },
+    ])).toMatchObject({ edges: [], unresolved: [] })
+  })
+
+  it('counts star and named re-exports as dependencies', () => {
+    expect(buildDependencyMap([
+      { path: 'src/index.ts', content: "export * from './all.js';\nexport { item } from './named.js';" },
+      { path: 'src/all.ts', content: '' },
+      { path: 'src/named.ts', content: '' },
+    ])).toMatchObject({
+      edges: [{ from: 'src/index.ts', to: 'src/all.ts' }, { from: 'src/index.ts', to: 'src/named.ts' }],
+      unresolved: [],
+    })
   })
 
   it('processes a 5000-line source file without throwing', () => {

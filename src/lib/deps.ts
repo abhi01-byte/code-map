@@ -68,13 +68,21 @@ export function resolveImport(fromPath: string, importPath: string, allPaths: st
   if (!(importPath.startsWith('./') || importPath.startsWith('../') || importPath.startsWith('/'))) return null
   const from = normalisePath(fromPath)
   const base = importPath.startsWith('/') ? normalisePath(importPath) : normalisePath(`${from.slice(0, from.lastIndexOf('/') + 1)}${importPath}`)
+  // File paths supplied by the folder picker are rooted at the selected folder.
+  // A relative import that normalises above that root is outside the project.
+  if (!importPath.startsWith('/') && (base === '..' || base.startsWith('../'))) return null
   const paths = allPaths.filter((path): path is string => typeof path === 'string').map(normalisePath)
   const exact = paths.find((path) => path === base)
   if (exact) return exact
 
-  const candidates = /\.[^/]+$/.test(base)
-    ? []
-    : ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts'].map((extension) => `${base}${extension}`).concat(
+  const extensions = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts']
+  const esmSourceExtensions = ['.js', '.jsx', '.mjs', '.cjs']
+  const explicitExtension = base.match(/\.(?:[^/.]+)$/)?.[0]
+  const candidates = explicitExtension
+    ? (esmSourceExtensions.includes(explicitExtension)
+      ? [base.slice(0, -explicitExtension.length) + '.ts', base.slice(0, -explicitExtension.length) + '.tsx', base.slice(0, -explicitExtension.length) + '.mts', base.slice(0, -explicitExtension.length) + '.cts']
+      : [])
+    : extensions.map((extension) => `${base}${extension}`).concat(
       ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts'].map((extension) => `${base}/index${extension}`),
     )
   return candidates.find((candidate) => paths.includes(candidate)) ?? null
@@ -96,6 +104,11 @@ export function buildDependencyMap(files: { path: string; content: string }[]): 
         assets.push({ from: file.path, importPath })
         continue
       }
+      const from = normalisePath(file.path)
+      const target = importPath.startsWith('/')
+        ? normalisePath(importPath)
+        : normalisePath(`${from.slice(0, from.lastIndexOf('/') + 1)}${importPath}`)
+      if (!importPath.startsWith('/') && (target === '..' || target.startsWith('../'))) continue
       const to = resolveImport(file.path, importPath, allPaths)
       if (to) {
         edges.push({ from: file.path, to })
