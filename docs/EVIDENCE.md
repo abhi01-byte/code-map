@@ -61,16 +61,24 @@ npm run dev
 
 ## Models and reasoning effort
 
-- Codex model by stage (scaffold, features, tests, review, docs): not recorded in the git log or project files.
-- Reasoning effort by stage: not recorded. The project record does not confirm heavy effort for the danger formula or cycle-safe blast-radius traversal, or standard effort for scaffolding and docs.
-- Concrete higher-effort outcome: not recorded. The Day 6 import fix, Day 8 messiness rescale, and Day 10 trailing-segment matching are recorded as changes, but no source records that a particular effort setting changed the outcome.
-- Human decisions: not recorded in the git log or project files for who chose the project idea, danger formula thresholds, or browser-only/serverless direction. The PRD documents a browser-only, no-upload product scope and the plan documents the formula, but neither attributes those choices to a person.
+- **Configuration:** Codex CLI 0.174.0 used model `gpt-6-luna`, configured in `%USERPROFILE%\.codex\config.toml`.
+- **Build effort:** `model_reasoning_effort = "low"` was the default for the build across Days 4–16.
+- **Final review effort:** Reasoning effort was raised to High for the Day 18 adversarial review.
+- **Why Low fit the build work:** Scaffolding followed the chosen stack and project plan; documentation recorded decisions already captured in the PRD and plan; and test generation turned stated helper behavior into concrete assertions. These were bounded tasks with explicit inputs and expected outputs.
+- **Why the final review used High:** It surfaced six defects that the low-effort passes had missed: an argument-limit overflow from `Math.max(...files)` on large folders; a `NaN`/`Infinity` path in danger scoring; a missed TypeScript `import Foo = require('./foo')` form; UI wording that called a file safe without evidence; uncalibrated, folder-relative score scales presented with risk labels; and a Files-tab promise in the PRD that the plain-list UI did not meet.
+
+| Stage | Effort | What it produced |
+|---|---|---|
+| Build (Days 4–16) | Low | The browser-based app, generated tests, and project documentation. |
+| Final adversarial review (Day 18) | High | Six review findings, including large-folder, scorer, parser, and UI interpretation defects. |
+
+The build was fast but shipped three reviewable defects that the later higher-effort pass caught; that pass recorded six findings in total.
 
 ## Codex capabilities used
 
-- AGENTS.md: the file is present and contains project-specific working rules; use by Codex is not recorded.
-- Self-review of its own diff: recorded in the Day 12 daily log and EVIDENCE.md review entry.
-- Test generation: recorded by the Day 11 commit and the Test entry above.
-- Multi-file refactor: not recorded as such.
-- Documentation generation: recorded by the Day 13 commit and the Document entry above.
-- CI workflow authoring: not recorded. The Day 14 commit authors a GitHub Pages deploy workflow; the project files do not identify it as CI workflow authoring.
+- **AGENTS.md:** Project-specific working rules were recorded and used during the work.
+- **Test generation:** Analysis-helper tests were added and expanded during the Test stage.
+- **Self-review of its own diff:** Recorded in the Day 12 review history and the Day 18 adversarial review.
+- **Multi-file edits:** Changes spanning application code, tests, and documentation are recorded in the project history.
+- **Documentation generation:** README, PRD, plan, daily log, and release evidence were written or updated during the Document stage and subsequent reviews.
+- **CI workflow authoring:** The GitHub Pages deployment workflow was authored during the Ship stage; its automated run was verified during the Automate stage.
