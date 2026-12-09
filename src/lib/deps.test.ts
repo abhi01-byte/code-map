@@ -62,6 +62,10 @@ describe('dependency helpers', () => {
     expect(extractImports('const value = 1')).toEqual([])
   })
 
+  it('extracts type-only, multiline, dynamic, and export-from imports', () => {
+    expect(extractImports(`import type { A }\n  from './types';\nexport { B }\n  from '../b';\nconst x = import(\n './lazy'\n);`)).toEqual(['./types', '../b', './lazy'])
+  })
+
   it('handles self imports and query or hash suffixes without throwing', () => {
     expect(() => resolveImport('src/self.ts', './self', ['src/self.ts'])).not.toThrow()
     expect(resolveImport('src/self.ts', './self', ['src/self.ts'])).toBe('src/self.ts')

@@ -8,13 +8,36 @@ export type DependencyMap = {
 
 import { stripCommentsAndStrings } from './highlight'
 
-const importPattern = /^\s*(?:import\s+(?:[^'";]*?\s+from\s*)?|export\s+(?:[^'";]*?\s+from\s*)?)(['"])([^'"\r\n]+)\1|^\s*(?:require\s*\(\s*(['"])([^'"\r\n]+)\3\s*\)|import\s*\(\s*(['"])([^'"\r\n]+)\5\s*\))/gm
-
 export function extractImports(source: string): string[] {
   if (typeof source !== 'string') return []
   const imports: string[] = []
-  for (const match of source.matchAll(importPattern)) {
-    const path = match[2] ?? match[4] ?? match[6]
+  const masked = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(['"`])(?:\\.|(?!\1)[^\\])*?\1/g, (token, quote: string | undefined) => {
+    if (quote && (token.startsWith("'") || token.startsWith('"'))) return token
+    return token.replace(/[^\r\n]/g, ' ')
+  })
+  const pattern = /^\s*(import|export)\b|\b(?:import|require)\s*\(/gm
+  for (const match of masked.matchAll(pattern)) {
+    const start = match.index!
+    const keyword = match[1] ?? (match[0].includes('require') ? 'require' : 'import')
+    let cursor = masked.indexOf(keyword, start) + keyword.length
+    const limit = Math.min(source.length, cursor + 10000)
+    while (cursor < limit && /\s/.test(masked[cursor])) cursor++
+    if ((keyword === 'import' || keyword === 'require') && masked[cursor] === '(') {
+      cursor++
+      while (cursor < limit && /\s/.test(masked[cursor])) cursor++
+    } else {
+      const end = masked.slice(cursor, limit).search(/[;]/)
+      const statementEnd = end < 0 ? limit : cursor + end
+      const from = masked.slice(cursor, statementEnd).lastIndexOf('from')
+      if (from >= 0) cursor += from + 4
+      while (cursor < limit && /\s/.test(masked[cursor])) cursor++
+    }
+    const quote = source[cursor]
+    if (quote !== "'" && quote !== '"') continue
+    let end = cursor + 1
+    while (end < limit && (source[end] !== quote || source[end - 1] === '\\')) end++
+    if (end >= limit) continue
+    const path = source.slice(cursor + 1, end)
     if (path.startsWith('.') || path.startsWith('/')) imports.push(path)
   }
   return imports

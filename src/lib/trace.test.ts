@@ -22,8 +22,10 @@ describe('stack traces', () => {
   })
 
   it('returns no frames for an empty trace', () => { expect(parseTrace('')).toEqual([]) })
-  it('currently ignores a frame with a line number and no column', () => {
-    expect(parseTrace('src/lib/deps.ts:58')).toEqual([])
+  it('parses and matches a frame with a line number and no column', () => {
+    const frames = parseTrace('src/lib/deps.ts:58')
+    expect(frames[0]).toMatchObject({ file: 'src/lib/deps.ts', line: 58, column: null })
+    expect(matchFrames(frames, ['src/lib/deps.ts'])[0].matchedPath).toBe('src/lib/deps.ts')
   })
   it('parses paths containing spaces', () => {
     expect(parseTrace('at run (/home/user/my project/deps.ts:7:3)')[0]).toMatchObject({ file: '/home/user/my project/deps.ts', line: 7, column: 3 })

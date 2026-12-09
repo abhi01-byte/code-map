@@ -4,9 +4,7 @@ export type MatchedTraceFrame = TraceFrame & { matchedPath: string | null }
 export function parseTrace(text: string): TraceFrame[] {
   const frames: TraceFrame[] = []
   for (const raw of text.split(/\r?\n/)) {
-    const match = raw.match(/^(.*):(\d+):(\d+)\)?\s*$/)
-    if (!match) continue
-    let before = match[1].trim().replace(/\)$/, '')
+    let before = raw.trim().replace(/\)$/, '')
     let fn: string | null = null
     if (before.startsWith('at ')) {
       before = before.slice(3).trim()
@@ -17,7 +15,19 @@ export function parseTrace(text: string): TraceFrame[] {
       fn = before.slice(0, at).trim() || null
       before = before.slice(at + 1).trim()
     }
-    frames.push({ raw, file: before || null, line: Number(match[2]), column: Number(match[3]), fn })
+    const lastColon = before.lastIndexOf(':')
+    const finalNumber = before.slice(lastColon + 1)
+    if (lastColon < 0 || !/^\d+$/.test(finalNumber)) continue
+    let file = before.slice(0, lastColon)
+    let line = Number(finalNumber)
+    let column: number | null = null
+    const priorColon = file.lastIndexOf(':')
+    if (priorColon >= 0 && /^\d+$/.test(file.slice(priorColon + 1))) {
+      column = line
+      line = Number(file.slice(priorColon + 1))
+      file = file.slice(0, priorColon)
+    }
+    frames.push({ raw, file: file || null, line, column, fn })
   }
   return frames
 }

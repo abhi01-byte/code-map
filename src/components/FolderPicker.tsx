@@ -36,6 +36,10 @@ export default function FolderPicker({ mode = 'folder', files: loadedFiles, setF
     if (!fileList) return
     setLoading(true)
     setError('')
+    setSelectedPath(null)
+    setActiveLine(null)
+    setTraceFrames(null)
+    setTraceText('')
     const candidates = Array.from(fileList)
     const skipped = candidates.filter((file) => shouldSkipPath(file.webkitRelativePath || file.name)).length
     const supported = candidates.filter((file) => {
@@ -46,6 +50,7 @@ export default function FolderPicker({ mode = 'folder', files: loadedFiles, setF
     setSummary({ supported: supported.length, skipped, unsupported: candidates.length - skipped - supported.length })
     if (supported.length === 0) {
       setFiles(null)
+      setSummary({ supported: 0, skipped, unsupported: candidates.length - skipped })
       setError('No supported code files were found. Choose a folder containing JavaScript or TypeScript files.')
       setLoading(false)
       return
