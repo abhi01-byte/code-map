@@ -15,6 +15,7 @@ Code Map is a browser-based tool that helps JavaScript and TypeScript developers
 - `src/components/` — React interface components
 - `src/lib/` — pure analysis helpers and their tests
 - `docs/` — project documentation and daily log
+- `docs/EVIDENCE.md` — release evidence, stage history, and reproduction steps
 - `dist/` — generated production build output
 
 ## Working rules

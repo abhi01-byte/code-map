@@ -17,5 +17,9 @@
 | 10 | Build | eb80ebd | stack trace tab, segment-based frame matching |
 | 11 | Test | 3e20493 | edge-case tests, 63 tests |
 | 12 | Review | 668fdc0 | self-review: 3 MEDIUM bugs found and fixed, 64 tests |
+| 13 | Document | 791d219 | README, known limits, daily log, agents guide |
+| 14 | Ship | a614c9d | GitHub Pages deploy workflow, live URL |
+| 15 | Automate | fc49736 | CI deploy run #2 green on GitHub Actions |
+| 16 | Ship | v1.0.0 | v1.0.0 release published |
 
 Many days were worked in single long sessions, so commit timestamps cluster even though each day is its own commit.
