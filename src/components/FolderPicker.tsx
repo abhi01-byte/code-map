@@ -103,6 +103,7 @@ export default function FolderPicker({ mode = 'folder', files: loadedFiles, setF
       {files.length > 0 && <section className="mt-8" aria-label="Risk table">
         <h3 className="text-lg font-semibold">Risk Map</h3>
         <p className="mt-1 text-sm text-slate-600">danger = messiness x importance / 10</p>
+        <p className="mt-1 text-sm text-slate-600">An uncalibrated, folder-relative prioritisation aid. Not a defect prediction.</p>
         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600"><tr>

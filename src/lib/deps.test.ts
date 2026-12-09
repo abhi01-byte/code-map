@@ -66,6 +66,10 @@ describe('dependency helpers', () => {
     expect(extractImports(`import type { A }\n  from './types';\nexport { B }\n  from '../b';\nconst x = import(\n './lazy'\n);`)).toEqual(['./types', '../b', './lazy'])
   })
 
+  it('extracts TypeScript import-equals require declarations', () => {
+    expect(extractImports("import Foo = require('./foo')")).toEqual(['./foo'])
+  })
+
   it('handles self imports and query or hash suffixes without throwing', () => {
     expect(() => resolveImport('src/self.ts', './self', ['src/self.ts'])).not.toThrow()
     expect(resolveImport('src/self.ts', './self', ['src/self.ts'])).toBe('src/self.ts')

@@ -19,6 +19,8 @@ export function extractImports(source: string): string[] {
   for (const match of masked.matchAll(pattern)) {
     const start = match.index!
     const keyword = match[1] ?? (match[0].includes('require') ? 'require' : 'import')
+    const lineStart = masked.lastIndexOf('\n', start) + 1
+    if (/^\s*import\s+(?:type\s+)?[$\w]+\s*=\s*$/.test(masked.slice(lineStart, start))) continue
     let cursor = masked.indexOf(keyword, start) + keyword.length
     const limit = Math.min(source.length, cursor + 10000)
     while (cursor < limit && /\s/.test(masked[cursor])) cursor++
@@ -38,6 +40,11 @@ export function extractImports(source: string): string[] {
     while (end < limit && (source[end] !== quote || source[end - 1] === '\\')) end++
     if (end >= limit) continue
     const path = source.slice(cursor + 1, end)
+    if (path.startsWith('.') || path.startsWith('/')) imports.push(path)
+  }
+  const importEquals = /^\s*import\s+(?:type\s+)?[$\w]+\s*=\s*require\s*\(\s*(['"])([^'"]+)\1\s*\)/gm
+  for (const match of masked.matchAll(importEquals)) {
+    const path = match[2]
     if (path.startsWith('.') || path.startsWith('/')) imports.push(path)
   }
   return imports

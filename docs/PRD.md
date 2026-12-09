@@ -31,7 +31,7 @@ Developers commonly search filenames and text, click through imports by hand, re
 ## 5. App tabs
 
 1. **Risk Map** — A navigable overview of the analyzed files, with higher-risk or highly connected files made easy to spot. Selecting a file shows the signals behind its risk ranking and the files connected to it. Risk is a prioritization aid, not a guarantee that a change will break.
-2. **Files** — A searchable, filterable file list with each file's risk indicators and supported source details. Selecting a file opens its source context and lets the user move to related files.
+2. **Files** — A plain list of supported JavaScript and TypeScript files loaded from the selected folder. File selection and source inspection are available in the Risk Map tab.
 3. **Stack Trace** — A text area for pasting a stack trace and a results view that maps recognizable frames to files in the dropped folder, showing line and column when available. Unmatched frames are identified as unmatched rather than silently omitted.
 
 ## 6. Acceptance checks (manual)

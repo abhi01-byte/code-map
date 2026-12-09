@@ -41,7 +41,7 @@ export default function CodeViewer({ path, source, onClose, edges, totalFiles, o
         </div>
       </div>
       <div className={`border-b p-5 ${affected.length === 0 ? 'border-green-200 bg-green-50 text-green-900' : `${impactTone.box} ${impactTone.text}`}`}>
-        {affected.length === 0 ? <p className="font-medium">Nothing imports this file. Safe to change.</p> : <>
+        {affected.length === 0 ? <><p className="font-medium">No resolved importers found.</p><p className="mt-2 text-sm">This does not prove the file is safe - aliases, runtime loading and missed imports are not counted.</p></> : <>
           <div className="flex items-center justify-between gap-4">
             <p className="font-medium">Changing this file affects {blast.total} other {blast.total === 1 ? 'file' : 'files'} ({blast.percentOfProject}% of this project)</p>
             <span aria-hidden="true" className={`h-2 w-24 shrink-0 overflow-hidden rounded-full bg-white/80`}><span className={`block h-full ${impactTone.bar}`} style={{ width: `${Math.min(100, blast.percentOfProject)}%` }} /></span>

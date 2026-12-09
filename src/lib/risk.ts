@@ -21,19 +21,27 @@ export function messinessScore(branchCount: number, lineCount: number): number {
 }
 
 export function importanceScore(importedByCount: number, maxImportedByCount: number): number {
+  if (!Number.isFinite(importedByCount) || !Number.isFinite(maxImportedByCount)) return 0
   if (maxImportedByCount <= 0) return 0
   return round1(Math.min(10, Math.max(0, importedByCount / maxImportedByCount * 10)))
 }
 
+// These scales are uncalibrated and folder-relative; a file's importance can change with the selected folder.
 export function dangerScore(messiness: number, importance: number): { score: number; label: 'LOW' | 'MEDIUM' | 'HIGH' } {
-  const score = round1(messiness * importance / 10)
+  const safeMessiness = Number.isFinite(messiness) ? Math.min(10, Math.max(0, messiness)) : 0
+  const safeImportance = Number.isFinite(importance) ? Math.min(10, Math.max(0, importance)) : 0
+  const score = round1(safeMessiness * safeImportance / 10)
   return { score, label: score < 3 ? 'LOW' : score < 7 ? 'MEDIUM' : 'HIGH' }
 }
 
 export function analyseFiles(files: RiskFile[], edges: RiskEdge[], importedByCount: Record<string, number>): AnalysedFile[] {
   const counts = new Map<string, number>()
   for (const edge of edges) counts.set(edge.to, (counts.get(edge.to) ?? 0) + 1)
-  const maxImportedByCount = Math.max(0, ...files.map(({ path }) => importedByCount[path] ?? counts.get(path) ?? 0))
+  let maxImportedByCount = 0
+  for (const { path } of files) {
+    const imported = importedByCount[path] ?? counts.get(path) ?? 0
+    if (Number.isFinite(imported)) maxImportedByCount = Math.max(maxImportedByCount, imported)
+  }
   return files.map(({ path, content }) => {
     const lineCount = content.length === 0 ? 0 : content.split(/\r\n|\n|\r/).length
     const branchCount = countBranches(content)

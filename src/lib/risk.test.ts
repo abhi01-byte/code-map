@@ -51,4 +51,9 @@ describe('risk scoring', () => {
     expect(dangerScore(7, 10).label).toBe('HIGH')
     expect(dangerScore(10, 10).label).toBe('HIGH')
   })
+
+  it('treats non-finite danger inputs as zero', () => {
+    expect(dangerScore(Number.NaN, 10)).toEqual({ score: 0, label: 'LOW' })
+    expect(dangerScore(Number.POSITIVE_INFINITY, 10)).toEqual({ score: 0, label: 'LOW' })
+  })
 })
