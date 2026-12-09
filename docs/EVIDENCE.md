@@ -58,3 +58,19 @@ npm install
 npm test
 npm run dev
 ```
+
+## Models and reasoning effort
+
+- Codex model by stage (scaffold, features, tests, review, docs): not recorded in the git log or project files.
+- Reasoning effort by stage: not recorded. The project record does not confirm heavy effort for the danger formula or cycle-safe blast-radius traversal, or standard effort for scaffolding and docs.
+- Concrete higher-effort outcome: not recorded. The Day 6 import fix, Day 8 messiness rescale, and Day 10 trailing-segment matching are recorded as changes, but no source records that a particular effort setting changed the outcome.
+- Human decisions: not recorded in the git log or project files for who chose the project idea, danger formula thresholds, or browser-only/serverless direction. The PRD documents a browser-only, no-upload product scope and the plan documents the formula, but neither attributes those choices to a person.
+
+## Codex capabilities used
+
+- AGENTS.md: the file is present and contains project-specific working rules; use by Codex is not recorded.
+- Self-review of its own diff: recorded in the Day 12 daily log and EVIDENCE.md review entry.
+- Test generation: recorded by the Day 11 commit and the Test entry above.
+- Multi-file refactor: not recorded as such.
+- Documentation generation: recorded by the Day 13 commit and the Document entry above.
+- CI workflow authoring: not recorded. The Day 14 commit authors a GitHub Pages deploy workflow; the project files do not identify it as CI workflow authoring.
